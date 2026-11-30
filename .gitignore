@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+data/raw/
+data/cropped/
+models/*.keras
+models/*.h5
+models/*.pkl
+.DS_Store
