@@ -8,3 +8,40 @@ models/*.keras
 models/*.h5
 models/*.pkl
 .DS_Store
+
+# Dataset - Never upload raw images
+data/raw/
+data/processed/
+data/external/
+
+# Python environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Jupyter outputs (optional)
+# *.ipynb
+
+# Model weights and checkpoints
+*.h5
+*.keras
+*.pth
+*.pt
+*.pkl
+*.joblib
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables
+.env
