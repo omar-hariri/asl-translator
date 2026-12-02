@@ -162,7 +162,33 @@ project/
 
 Note: The actual extracted folder names may differ depending on the Kaggle archive structure. Organize the extracted files to match the expected structure before running the notebooks.
 
-## 6. Git Ignore
+## 6. Crop the Hands (Preprocessing)
+
+The model is trained on cropped hand images, not the raw images. The crops are not on GitHub, so each team member must create them locally after downloading the dataset.
+
+Run from the project folder with `.venv` activated:
+
+```bash
+python -m preprocessing.process_dataset --split train
+python -m preprocessing.process_dataset --split test
+```
+
+The training split takes about 50 minutes. The crops are saved to `data/cropped/train/` and `data/cropped/test/`, and the failure reports to `reports/`. If the run stops, run the same command again and it continues from where it stopped.
+
+To load the crops for training, use `preprocessing/augment.py`:
+
+```python
+from preprocessing.augment import load_datasets, class_weights
+
+train_ds, val_ds, class_names = load_datasets()
+model.fit(train_ds, validation_data=val_ds, class_weight=class_weights(), epochs=10)
+```
+
+`load_datasets()` splits the crops into 85% training and 15% validation and applies augmentation to the training set only. `class_weights()` balances the classes that lost more images during cropping (N, del, M).
+
+See `notebooks/02_preprocessing.ipynb` for details and results.
+
+## 7. Git Ignore
 
 Dataset files should not be uploaded to GitHub.
 
