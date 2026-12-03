@@ -13,15 +13,21 @@ sys.path.insert(0, str(ROOT))
 
 from preprocessing.crop_hand import crop_hand
 
-NO_HAND_CLASSES = ["nothing"]
+CLASSES = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 BORDER = 3
 
 
-def center_square(img, size=224):
-    h, w = img.shape[:2]
-    s = min(h, w)
-    y, x = (h - s) // 2, (w - s) // 2
-    return cv2.resize(img[y:y + s, x:x + s], (size, size), interpolation=cv2.INTER_AREA)
+def list_images(raw, limit=0):
+    exts = (".jpg", ".jpeg", ".png")
+    class_dirs = sorted(p for p in raw.iterdir() if p.is_dir() and p.name in CLASSES)
+    if not class_dirs:
+        files = [(f, f.stem.split("_")[0]) for f in sorted(raw.iterdir()) if f.suffix.lower() in exts]
+        return [(f, label) for f, label in files if label in CLASSES]
+    images = []
+    for class_dir in class_dirs:
+        files = sorted(f for f in class_dir.iterdir() if f.suffix.lower() in exts)
+        images += [(f, class_dir.name) for f in (files[:limit] if limit else files)]
+    return images
 
 
 def process(job):
@@ -30,11 +36,7 @@ def process(job):
     if img is None:
         return label, Path(src).name, "unreadable"
     img = cv2.cvtColor(img[BORDER:-BORDER, BORDER:-BORDER], cv2.COLOR_BGR2RGB)
-
-    if label in NO_HAND_CLASSES:
-        crop = center_square(img)
-    else:
-        crop = crop_hand(img)
+    crop = crop_hand(img)
     if crop is None:
         return label, Path(src).name, "no hand"
 
@@ -83,17 +85,8 @@ def main():
     raw = args.raw or ROOT / "data" / "raw" / f"asl_alphabet_{args.split}"
     out = args.out or ROOT / "data" / "cropped" / args.split
 
-    images = []
-    class_dirs = sorted(p for p in raw.iterdir() if p.is_dir())
-    if class_dirs:
-        for class_dir in class_dirs:
-            files = sorted(f for f in class_dir.iterdir() if f.suffix.lower() in (".jpg", ".jpeg", ".png"))
-            images += [(f, class_dir.name) for f in (files[:args.limit] if args.limit else files)]
-    else:
-        images = [(f, f.stem.split("_")[0]) for f in sorted(raw.iterdir()) if f.suffix.lower() in (".jpg", ".jpeg", ".png")]
-
     jobs, results = [], []
-    for f, label in images:
+    for f, label in list_images(raw, args.limit):
         dst = out / label / (f.stem + ".jpg")
         if dst.exists():
             results.append((label, f.name, "ok"))

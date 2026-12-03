@@ -34,26 +34,25 @@ def detect(img, conf=0.5):
     if not result.hand_landmarks:
         return None
     h, w = img.shape[:2]
-    xs = np.array([p.x for p in result.hand_landmarks[0]]) * w
-    ys = np.array([p.y for p in result.hand_landmarks[0]]) * h
-    return xs, ys
+    return np.array([[p.x * w, p.y * h, p.z * w] for p in result.hand_landmarks[0]])
 
 
 def big_enough(points, h, w, min_size=0.3):
-    xs, ys = points
-    return max(np.ptp(xs), np.ptp(ys)) >= min_size * min(h, w)
+    return np.ptp(points[:, :2], axis=0).max() >= min_size * min(h, w)
 
 
-def find_hand_box(image_rgb, margin=0.25, retry=True):
+def find_landmarks(image_rgb, retry=True):
     h, w = image_rgb.shape[:2]
     points = detect(image_rgb)
 
     if points is None and retry:
         pad = int(0.3 * max(h, w))
         padded = cv2.copyMakeBorder(image_rgb, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
-        points = detect(padded) or detect(brighten(padded))
+        points = detect(padded)
+        if points is None:
+            points = detect(brighten(padded))
         if points is not None:
-            points = (points[0] - pad, points[1] - pad)
+            points[:, :2] -= pad
 
     if points is None and retry:
         points = detect(brighten(image_rgb))
@@ -68,10 +67,11 @@ def find_hand_box(image_rgb, margin=0.25, retry=True):
                 break
             points = None
 
-    if points is None:
-        return None
+    return points
 
-    xs, ys = points
+
+def hand_box(points, h, w, margin=0.25):
+    xs, ys = points[:, 0], points[:, 1]
     cx = (xs.min() + xs.max()) / 2
     cy = (ys.min() + ys.max()) / 2
     side = max(np.ptp(xs), np.ptp(ys)) * (1 + 2 * margin)
@@ -81,15 +81,33 @@ def find_hand_box(image_rgb, margin=0.25, retry=True):
     return x1, y1, x1 + side, y1 + side
 
 
-def crop_hand(image_rgb, margin=0.25, size=224, retry=True):
-    box = find_hand_box(image_rgb, margin, retry)
-    if box is None:
+def find_hand_box(image_rgb, margin=0.25, retry=True):
+    points = find_landmarks(image_rgb, retry)
+    if points is None:
         return None
+    return hand_box(points, *image_rgb.shape[:2], margin)
 
+
+def crop_box(image_rgb, box, size=224):
     x1, y1, x2, y2 = box
     crop = image_rgb[y1:y2, x1:x2]
     if crop.size == 0:
         return None
-
     interp = cv2.INTER_AREA if crop.shape[0] > size else cv2.INTER_CUBIC
     return cv2.resize(crop, (size, size), interpolation=interp)
+
+
+def crop_hand(image_rgb, margin=0.25, size=224, retry=True):
+    box = find_hand_box(image_rgb, margin, retry)
+    if box is None:
+        return None
+    return crop_box(image_rgb, box, size)
+
+
+def landmark_features(points):
+    p = np.asarray(points, dtype=np.float32).reshape(21, 3)
+    p = p - p[0]
+    scale = np.linalg.norm(p[:, :2], axis=1).max()
+    if scale > 0:
+        p = p / scale
+    return p.flatten()
