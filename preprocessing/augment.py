@@ -4,6 +4,7 @@ import keras
 import tensorflow as tf
 
 ROOT = Path(__file__).resolve().parents[1]
+CLASSES = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 CROPPED_TRAIN = ROOT / "data" / "cropped" / "train"
 IMG_SIZE = 224
 
@@ -66,6 +67,7 @@ def load_datasets(folder=CROPPED_TRAIN, val_split=0.15, batch_size=32, seed=42, 
         image_size=(IMG_SIZE, IMG_SIZE),
         batch_size=batch_size,
         label_mode=label_mode,
+        class_names=CLASSES,
     )
     class_names = train_ds.class_names
     augmenter = build_augmenter(seed)
@@ -74,7 +76,6 @@ def load_datasets(folder=CROPPED_TRAIN, val_split=0.15, batch_size=32, seed=42, 
 
 
 def class_weights(folder=CROPPED_TRAIN):
-    names = sorted(d.name for d in Path(folder).iterdir() if d.is_dir())
-    counts = [sum(1 for f in (Path(folder) / n).iterdir() if f.suffix.lower() in (".jpg", ".jpeg", ".png")) for n in names]
+    counts = [sum(1 for f in (Path(folder) / n).iterdir() if f.suffix.lower() in (".jpg", ".jpeg", ".png")) for n in CLASSES]
     total = sum(counts)
     return {i: total / (len(counts) * c) for i, c in enumerate(counts)}

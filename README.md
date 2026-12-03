@@ -184,7 +184,20 @@ train_ds, val_ds, class_names = load_datasets()
 model.fit(train_ds, validation_data=val_ds, class_weight=class_weights(), epochs=10)
 ```
 
-`load_datasets()` splits the crops into 85% training and 15% validation and applies augmentation to the training set only. `class_weights()` balances the classes that lost more images during cropping (N, del, M).
+`load_datasets()` splits the crops into 85% training and 15% validation and applies augmentation to the training set only. `class_weights()` balances the letters that lost more images during cropping (N, M, X).
+
+Only the 26 letters A–Z are used. The `del`, `space` and `nothing` classes are skipped, because the app uses buttons for space and delete, and "nothing" is when MediaPipe finds no hand.
+
+### Hand landmarks
+
+For the landmark classifier, save the 21 MediaPipe hand points of every image (about 45 minutes for the training split):
+
+```bash
+python -m preprocessing.extract_landmarks --split train
+python -m preprocessing.extract_landmarks --split test
+```
+
+The landmarks are saved to `data/processed/landmarks_train.csv` and `data/processed/landmarks_test.csv` (x, y, z for each of the 21 points). Pass each row through `landmark_features()` from `preprocessing/crop_hand.py` before training, and use the same function in the app.
 
 See `notebooks/02_preprocessing.ipynb` for details and results.
 
