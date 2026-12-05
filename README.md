@@ -201,7 +201,36 @@ The landmarks are saved to `data/processed/landmarks_train.csv` and `data/proces
 
 See `notebooks/02_preprocessing.ipynb` for details and results.
 
-## 7. Git Ignore
+## 7. Text to Speech
+
+`app/tts.py` turns the final text into audio. It tries Google's voice first (gTTS, needs internet) and falls back to the offline Windows voice (pyttsx3) if Google fails or takes more than 4 seconds, so the app always speaks.
+
+```python
+from app.tts import speak
+
+audio, fmt = speak("HELLO MY NAME IS ABBAS")
+st.audio(audio, format=fmt)
+```
+
+`speak()` returns the audio bytes and their format (`audio/mp3` from Google, `audio/wav` offline), or `(None, None)` for empty text. Use `speak(text, offline=True)` to skip Google and use only the offline voice.
+
+To hear both voices, run:
+
+```bash
+python -m app.tts HELLO MY NAME IS ABBAS
+```
+
+It saves `tts_test.mp3` and `tts_test.wav` in your temp folder and prints where they are and how long each took.
+
+## 8. Tests
+
+Run all tests from the project folder:
+
+```bash
+python -m pytest tests -q
+```
+
+## 9. Git Ignore
 
 Dataset files should not be uploaded to GitHub.
 
