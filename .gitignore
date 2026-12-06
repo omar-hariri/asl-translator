@@ -45,3 +45,5 @@ logs/
 
 # Environment variables
 .env
+# Final model delivered by Role 3
+!models/model.keras
