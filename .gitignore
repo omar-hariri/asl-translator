@@ -34,7 +34,7 @@ __pycache__/
 *.pt
 *.pkl
 *.joblib
-
+!models/landmark_rf.joblib
 # Logs
 logs/
 *.log
