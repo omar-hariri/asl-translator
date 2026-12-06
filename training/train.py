@@ -50,13 +50,22 @@ def count_images(data_dir):
 
 
 def measure_latency(model, runs=50, warmup=5):
-    """Average time of one frame through the model alone (no camera, no MediaPipe)."""
-    frame = np.random.randint(0, 256, size=(1, *INPUT_SHAPE)).astype("float32")
+    """Average time of one frame through the compiled model alone (no camera, no MediaPipe).
+
+    The model is compiled with tf.function, the way an application should call it;
+    an eager call is several times slower because of Python overhead.
+    """
+
+    @tf.function
+    def infer(frame):
+        return model(frame, training=False)
+
+    frame = tf.constant(np.random.randint(0, 256, size=(1, *INPUT_SHAPE)).astype("float32"))
     for _ in range(warmup):
-        model(frame, training=False)
+        infer(frame).numpy()
     start = time.perf_counter()
     for _ in range(runs):
-        model(frame, training=False)
+        infer(frame).numpy()
     latency_ms = (time.perf_counter() - start) / runs * 1000.0
     return {"latency_ms": round(latency_ms, 2), "fps_model_only": round(1000.0 / latency_ms, 1)}
 
