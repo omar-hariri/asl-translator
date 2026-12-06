@@ -5,9 +5,10 @@ Usage (from the repository root):
     python -m training.train --preset mobilenetv2
     python -m training.train --preset all
 
-Data loading, the 85/15 split and the augmentation come from
-preprocessing/augment.py (Role 2). Each run is stored in <runs-dir>/<name>/:
-    best.keras     model with the weights of the epoch with the lowest val_loss
+The 85/15 split, the augmentation layers and the class weights come from
+preprocessing/augment.py (Role 2); training/data.py runs the augmentation on
+the GPU. Each run is stored in <runs-dir>/<name>/:
+    best.keras     model (no augmentation) with the weights of the lowest val_loss
     history.json   per-epoch metrics (train and validation)
     summary.json   final validation metrics, size, speed and configuration
 """
@@ -23,7 +24,7 @@ import keras
 import numpy as np
 import tensorflow as tf
 
-from preprocessing.augment import CLASSES, class_weights, load_datasets
+from preprocessing.augment import CLASSES, class_weights
 from training.config import (
     BASELINE,
     DATA_DIR,
@@ -34,6 +35,7 @@ from training.config import (
     VAL_SPLIT,
     TrainConfig,
 )
+from training.data import load_datasets, with_augmentation
 from training.models import build_model, compile_model, unfreeze_top_layers
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
@@ -100,7 +102,7 @@ def run_experiment(cfg: TrainConfig, data_dir=DATA_DIR, runs_dir=RUNS_DIR):
     checkpoint = run_dir / "best.weights.h5"
     checkpoint.unlink(missing_ok=True)
 
-    train_ds, val_ds, class_names = load_datasets(data_dir, VAL_SPLIT, cfg.batch_size, cfg.seed)
+    train_ds, val_ds, class_names = load_datasets(data_dir, cfg.batch_size, VAL_SPLIT, cfg.seed)
     if list(class_names) != CLASSES:
         raise ValueError(f"Unexpected class order: {class_names}")
     weights = class_weights(data_dir)
@@ -108,28 +110,29 @@ def run_experiment(cfg: TrainConfig, data_dir=DATA_DIR, runs_dir=RUNS_DIR):
     val_images = int(VAL_SPLIT * total_images)  # same rule Keras uses for the split
 
     model = build_model(cfg)
+    trainer = with_augmentation(model, cfg.seed)  # shares weights with `model`
     history = {}
     phase_boundary = None
     started = time.perf_counter()
 
     if cfg.architecture == BASELINE:
-        compile_model(model, cfg.learning_rate)
-        new = fit_phase(model, cfg, train_ds, val_ds, weights, cfg.epochs, 0, checkpoint)
+        compile_model(trainer, cfg.learning_rate)
+        new = fit_phase(trainer, cfg, train_ds, val_ds, weights, cfg.epochs, 0, checkpoint)
         for key, values in new.items():
             history.setdefault(key, []).extend(values)
     elif cfg.architecture == MOBILENET:
         # Phase 1: train only the new classification head.
-        compile_model(model, cfg.head_learning_rate)
-        new = fit_phase(model, cfg, train_ds, val_ds, weights, cfg.head_epochs, 0, checkpoint)
+        compile_model(trainer, cfg.head_learning_rate)
+        new = fit_phase(trainer, cfg, train_ds, val_ds, weights, cfg.head_epochs, 0, checkpoint)
         for key, values in new.items():
             history.setdefault(key, []).extend(values)
         phase_boundary = len(history["loss"])
 
         # Phase 2: fine-tune the top backbone layers with a much lower learning rate.
         unfreeze_top_layers(model, cfg.fine_tune_layers)
-        compile_model(model, cfg.fine_tune_learning_rate)
+        compile_model(trainer, cfg.fine_tune_learning_rate)
         new = fit_phase(
-            model, cfg, train_ds, val_ds, weights,
+            trainer, cfg, train_ds, val_ds, weights,
             phase_boundary + cfg.fine_tune_epochs, phase_boundary, checkpoint,
             best_loss=min(history["val_loss"]),
         )
@@ -139,7 +142,7 @@ def run_experiment(cfg: TrainConfig, data_dir=DATA_DIR, runs_dir=RUNS_DIR):
         raise ValueError(f"Unknown architecture: {cfg.architecture}")
 
     training_seconds = time.perf_counter() - started
-    metrics = model.evaluate(val_ds, return_dict=True, verbose=0)
+    metrics = trainer.evaluate(val_ds, return_dict=True, verbose=0)
     model_path = run_dir / "best.keras"
     model.save(model_path)
 
