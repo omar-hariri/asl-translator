@@ -201,6 +201,17 @@ The landmarks are saved to `data/processed/landmarks_train.csv` and `data/proces
 
 See `notebooks/02_preprocessing.ipynb` for details and results.
 
+### Landmark classifier (Random Forest)
+
+The 26-letter landmark classifier is trained with:
+
+```bash
+python -m training.train_landmark_rf
+python -m evaluation.evaluate_landmark
+```
+
+The outputs are `models/landmark_rf.joblib`, `reports/landmark_rf_validation.csv`, `reports/landmark_rf_test_report.csv`, `reports/figures/landmark_rf_confusion_matrix.png`, and `reports/landmark_rf_summary.json`. It recognizes only the 26 letters A-Z.
+
 ## 7. Text to Speech
 
 `app/tts.py` turns the final text into audio. It tries Google's voice first (gTTS, needs internet) and falls back to the offline Windows voice (pyttsx3) if Google fails or takes more than 4 seconds, so the app always speaks.
