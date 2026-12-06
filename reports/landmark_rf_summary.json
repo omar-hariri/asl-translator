@@ -1,0 +1,13 @@
+{
+  "validation_accuracy": 0.9865079365079366,
+  "validation_macro_f1": 0.9860213867988192,
+  "test_accuracy": 0.8586118251928021,
+  "test_macro_f1": 0.8530389938530789,
+  "ms_per_sample": null,
+  "model_size_mb": 28.828702926635742,
+  "number_of_trees": 300,
+  "seed": 42,
+  "split_size": 0.15,
+  "class_weight": "balanced",
+  "date": "2026-12-06T23:01:12"
+}

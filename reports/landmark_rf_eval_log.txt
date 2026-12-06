@@ -1,0 +1,86 @@
+Test CSV rows: 778
+Loaded 778 rows from D:\SIC Course\Project\asl-translator\data\processed\landmarks_test.csv
+Rows per class:
+  A: 30
+  B: 30
+  C: 29
+  D: 30
+  E: 30
+  F: 30
+  G: 30
+  H: 30
+  I: 30
+  J: 30
+  K: 29
+  L: 30
+  M: 30
+  N: 30
+  O: 30
+  P: 30
+  Q: 30
+  R: 30
+  S: 30
+  T: 30
+  U: 30
+  V: 30
+  W: 30
+  X: 30
+  Y: 30
+  Z: 30
+Built features: 778/778
+Test accuracy: 0.858612
+Test macro F1: 0.853039
+5 letters with lowest F1:
+  N: 0.358974
+  C: 0.558140
+  M: 0.625000
+  R: 0.654545
+  U: 0.685714
+5 most common confusions:
+  N predicted as M: 22
+  R predicted as U: 12
+  C predicted as D: 11
+  O predicted as D: 8
+  C predicted as O: 6
+Loaded 75594 rows from D:\SIC Course\Project\asl-translator\data\processed\landmarks_train.csv
+Rows per class:
+  A: 2926
+  B: 2967
+  C: 2956
+  D: 2987
+  E: 2900
+  F: 3000
+  G: 2989
+  H: 2996
+  I: 2928
+  J: 2995
+  K: 2988
+  L: 2998
+  M: 2712
+  N: 2456
+  O: 2920
+  P: 2824
+  Q: 2856
+  R: 2959
+  S: 2964
+  T: 2820
+  U: 2914
+  V: 2962
+  W: 2978
+  X: 2769
+  Y: 2875
+  Z: 2955
+Built features: 10000/75594
+Built features: 20000/75594
+Built features: 30000/75594
+Built features: 40000/75594
+Built features: 50000/75594
+Built features: 60000/75594
+Built features: 70000/75594
+Built features: 75594/75594
+Validation accuracy: 0.986508
+Validation macro F1: 0.986021
+Saved test report: D:\SIC Course\Project\asl-translator\reports\landmark_rf_test_report.csv
+Saved confusion matrix: D:\SIC Course\Project\asl-translator\reports\figures\landmark_rf_confusion_matrix.png
+Saved summary: D:\SIC Course\Project\asl-translator\reports\landmark_rf_summary.json
+Saved printed report: D:\SIC Course\Project\asl-translator\reports\landmark_rf_eval_log.txt
