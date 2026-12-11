@@ -3,9 +3,9 @@ import time
 from pathlib import Path
 
 from preprocessing.crop_hand import landmark_features
-from training.config import MODEL_PATH, TRAIN_CSV
-from training.landmark_data import build_features, load_csv
-from training.landmark_model import load_model
+from training.landmark.random_forest.config import MODEL_PATH, TRAIN_CSV
+from training.landmark.random_forest.data import build_features, load_csv
+from training.landmark.random_forest.model import load_model
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))

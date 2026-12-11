@@ -206,11 +206,11 @@ See `notebooks/02_preprocessing.ipynb` for details and results.
 The 26-letter landmark classifier is trained with:
 
 ```bash
-python -m training.train_landmark_rf
-python -m evaluation.evaluate_landmark
+python -m training.landmark.random_forest.train
+python -m training.landmark.random_forest.evaluate
 ```
 
-The outputs are `models/landmark_rf.joblib`, `reports/landmark_rf_validation.csv`, `reports/landmark_rf_test_report.csv`, `reports/figures/landmark_rf_confusion_matrix.png`, and `reports/landmark_rf_summary.json`. It recognizes only the 26 letters A-Z.
+The outputs are `models/landmark/random_forest/landmark_rf.joblib`, `reports/landmark/random_forest/validation.csv`, `reports/landmark/random_forest/test_report.csv`, `reports/landmark/random_forest/confusion_matrix.png`, and `reports/landmark/random_forest/summary.json`. It recognizes only the 26 letters A-Z.
 
 ## 7. Text to Speech
 
