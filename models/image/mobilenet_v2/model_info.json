@@ -1,0 +1,25 @@
+{
+  "run": "mobilenetv2",
+  "architecture": null,
+  "validation": null,
+  "sha256": "92c0c97b05c84ae44a273d6d33405e2041e4465c81096690ad5c5a679b2c1469",
+  "input": {
+    "shape": [
+      224,
+      224,
+      3
+    ],
+    "dtype": "float32",
+    "color_order": "RGB",
+    "value_range": "0-255 (normalisation is inside the model)"
+  },
+  "output": "softmax probabilities, order = labels.json",
+  "latency_check": {
+    "latency_ms": 152.31,
+    "fps_model_only": 6.6,
+    "note": "model only, measured on the exporting machine"
+  },
+  "tensorflow": "2.21.0",
+  "keras": "3.13.2",
+  "exported_utc": "2026-12-06T16:13:48+00:00"
+}

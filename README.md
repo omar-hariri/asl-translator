@@ -212,6 +212,19 @@ python -m training.landmark.random_forest.evaluate
 
 The outputs are `models/landmark/random_forest/landmark_rf.joblib`, `reports/landmark/random_forest/validation.csv`, `reports/landmark/random_forest/test_report.csv`, `reports/landmark/random_forest/confusion_matrix.png`, and `reports/landmark/random_forest/summary.json`. It recognizes only the 26 letters A-Z.
 
+### Image classifiers (CNN and MobileNetV2)
+
+The image pipelines are trained with:
+
+```bash
+python -m training.image.train --preset baseline_cnn
+python -m training.image.train --preset mobilenetv2
+python -m training.image.train --preset all
+python -m training.image.export --run mobilenetv2
+```
+
+The exported image model is `models/image/mobilenet_v2/model.keras`, with labels and metadata in `models/image/mobilenet_v2/labels.json` and `models/image/mobilenet_v2/model_info.json`.
+
 ## 7. Text to Speech
 
 `app/tts.py` turns the final text into audio. It tries Google's voice first (gTTS, needs internet) and falls back to the offline Windows voice (pyttsx3) if Google fails or takes more than 4 seconds, so the app always speaks.

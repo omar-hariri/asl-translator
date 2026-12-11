@@ -30,11 +30,12 @@ __pycache__/
 # Model weights and checkpoints
 *.h5
 *.keras
+!models/image/mobilenet_v2/model.keras
 *.pth
 *.pt
 *.pkl
 *.joblib
-!models/landmark_rf.joblib
+!models/landmark/random_forest/landmark_rf.joblib
 # Logs
 logs/
 *.log
