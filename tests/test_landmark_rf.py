@@ -3,7 +3,7 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 
 from preprocessing.crop_hand import landmark_features
-from training.landmark_data import build_features, split_train_val
+from training.landmark.random_forest.data import build_features, split_train_val
 
 
 def fake_hands(count=260, seed=123):

@@ -5,11 +5,11 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from preprocessing.crop_hand import landmark_features
-from training.config import SEED, TRAIN_CSV, VAL_SIZE
+from training.landmark.random_forest.config import SEED, TRAIN_CSV, VAL_SIZE
 
 
 CLASSES = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")

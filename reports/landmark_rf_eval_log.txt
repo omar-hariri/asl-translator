@@ -80,7 +80,7 @@ Built features: 70000/75594
 Built features: 75594/75594
 Validation accuracy: 0.986508
 Validation macro F1: 0.986021
-Saved test report: D:\SIC Course\Project\asl-translator\reports\landmark_rf_test_report.csv
-Saved confusion matrix: D:\SIC Course\Project\asl-translator\reports\figures\landmark_rf_confusion_matrix.png
-Saved summary: D:\SIC Course\Project\asl-translator\reports\landmark_rf_summary.json
+Saved test report: D:\SIC Course\Project\asl-translator\reports\landmark\random_forest\test_report.csv
+Saved confusion matrix: D:\SIC Course\Project\asl-translator\reports\landmark\random_forest\confusion_matrix.png
+Saved summary: D:\SIC Course\Project\asl-translator\reports\landmark\random_forest\summary.json
 Saved printed report: D:\SIC Course\Project\asl-translator\reports\landmark_rf_eval_log.txt

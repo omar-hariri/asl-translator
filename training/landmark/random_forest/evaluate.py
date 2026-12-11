@@ -11,10 +11,10 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from training.config import (
+from training.landmark.random_forest.config import (
     CLASS_WEIGHT,
     CONFUSION_MATRIX,
     MODEL_PATH,
@@ -25,8 +25,8 @@ from training.config import (
     TEST_REPORT,
     VAL_SIZE,
 )
-from training.landmark_data import build_features, load_csv, split_train_val
-from training.landmark_model import load_model
+from training.landmark.random_forest.data import build_features, load_csv, split_train_val
+from training.landmark.random_forest.model import load_model
 
 
 CLASSES = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
@@ -184,7 +184,7 @@ def main():
         print(f"Validation accuracy: {validation_accuracy:.6f}")
         print(f"Validation macro F1: {validation_macro_f1:.6f}")
 
-        model_path = ROOT / "models" / "landmark_rf.joblib"
+        model_path = MODEL_PATH
         size_mb = os.path.getsize(model_path) / (1024 * 1024)
         summary = {
             "validation_accuracy": validation_accuracy,

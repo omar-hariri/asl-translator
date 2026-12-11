@@ -1,5 +1,5 @@
 """Contract: predict(crop_rgb) -> (letter, confidence).
-Role 5 uses this dummy until Role 3 delivers models/model.keras.
+Role 5 uses this dummy until a model is delvered.keras.
 Role 3: replace the body with the real model call."""
 import numpy as np
 

@@ -10,10 +10,10 @@ import sklearn
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, f1_score
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from training.config import (
+from training.landmark.random_forest.config import (
     CLASS_WEIGHT,
     MODEL_PATH,
     N_ESTIMATORS,
@@ -21,7 +21,7 @@ from training.config import (
     TRAIN_CSV,
     VALIDATION_REPORT,
 )
-from training.landmark_data import build_features, check_features, load_csv, split_train_val
+from training.landmark.random_forest.data import build_features, check_features, load_csv, split_train_val
 
 
 def train_model(features, labels, n_estimators, min_samples_leaf=1):
