@@ -1,0 +1,94 @@
+{
+  "external_rows": 778,
+  "accuracy": 0.9125964010282777,
+  "macro_f1": 0.9114426302446466,
+  "per_letter_f1": {
+    "A": 1.0,
+    "B": 1.0,
+    "C": 0.7843137254901961,
+    "D": 0.8285714285714286,
+    "E": 0.9375,
+    "F": 1.0,
+    "G": 1.0,
+    "H": 0.967741935483871,
+    "I": 1.0,
+    "J": 0.9836065573770492,
+    "K": 0.9491525423728814,
+    "L": 0.9230769230769231,
+    "M": 0.6486486486486487,
+    "N": 0.5531914893617021,
+    "O": 0.8421052631578947,
+    "P": 0.9090909090909091,
+    "Q": 0.9090909090909091,
+    "R": 0.8888888888888888,
+    "S": 0.9285714285714286,
+    "T": 0.9090909090909091,
+    "U": 0.8571428571428571,
+    "V": 0.9491525423728814,
+    "W": 1.0,
+    "X": 0.9285714285714286,
+    "Y": 1.0,
+    "Z": 1.0
+  },
+  "weakest_five_letters": [
+    {
+      "letter": "N",
+      "f1": 0.5531914893617021
+    },
+    {
+      "letter": "M",
+      "f1": 0.6486486486486487
+    },
+    {
+      "letter": "C",
+      "f1": 0.7843137254901961
+    },
+    {
+      "letter": "D",
+      "f1": 0.8285714285714286
+    },
+    {
+      "letter": "O",
+      "f1": 0.8421052631578947
+    }
+  ],
+  "largest_five_confusions": [
+    {
+      "true": "N",
+      "predicted": "M",
+      "count": 16
+    },
+    {
+      "true": "C",
+      "predicted": "D",
+      "count": 6
+    },
+    {
+      "true": "O",
+      "predicted": "D",
+      "count": 5
+    },
+    {
+      "true": "Q",
+      "predicted": "P",
+      "count": 5
+    },
+    {
+      "true": "T",
+      "predicted": "L",
+      "count": 5
+    }
+  ],
+  "model_size_mb": 20.689773559570312,
+  "model_ms_per_sample": 18.26365233332884,
+  "inference_n_jobs": 1,
+  "feature_version": "fingertip_distances+joint_angles",
+  "n_estimators": 100,
+  "training_summary": "D:\\SIC Course\\Project\\asl-translator\\reports\\landmark\\random_forest\\v2\\v2_final_training_summary.json",
+  "selection_validation": {
+    "row_accuracy": 0.9874779541446208,
+    "block_accuracy": 0.9709918645739173,
+    "block_macro_f1": 0.9702994322892867
+  },
+  "date": "2026-12-12T20:37:48"
+}
