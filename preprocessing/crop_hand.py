@@ -14,7 +14,7 @@ detectors = {}
 def get_detector(conf=0.5):
     if conf not in detectors:
         options = vision.HandLandmarkerOptions(
-            base_options=python.BaseOptions(model_asset_path=str(MODEL_PATH)),
+            base_options=python.BaseOptions(model_asset_buffer=MODEL_PATH.read_bytes()),
             running_mode=vision.RunningMode.IMAGE,
             num_hands=1,
             min_hand_detection_confidence=conf,

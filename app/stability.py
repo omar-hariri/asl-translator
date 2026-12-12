@@ -1,5 +1,6 @@
-"""Stability check: accept a letter only when it is steady."""
-from collections import deque, Counter
+"""A held sign commits once. A deliberate gap re-arms the same sign."""
+from collections import deque
+from math import ceil
 
 
 class StabilityFilter:
@@ -8,14 +9,23 @@ class StabilityFilter:
         self.ratio = ratio
         self.min_conf = min_conf
         self.history = deque(maxlen=window)
+        self.last = None
+        self.missing = 0
 
     def update(self, letter, confidence):
-        """Call once per frame. Returns a letter when confirmed, else None."""
-        self.history.append(letter if confidence >= self.min_conf else None)
-        if len(self.history) < self.window:
+        if letter is None:
+            self.history.clear()
+            self.missing += 1
+            if self.missing >= 3:
+                self.last = None
             return None
-        letter, count = Counter(self.history).most_common(1)[0]
-        if letter is not None and count / self.window >= self.ratio:
-            self.history.clear()  # avoid adding the same letter many times
-            return letter
-        return None
+        self.missing = 0
+        candidate = letter if confidence >= self.min_conf else None
+        self.history.append(candidate)
+        if not candidate or candidate == self.last or len(self.history) < self.window:
+            return None
+        if self.history.count(candidate) < ceil(self.window * self.ratio):
+            return None
+        self.last = candidate
+        self.history.clear()
+        return candidate
