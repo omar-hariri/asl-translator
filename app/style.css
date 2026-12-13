@@ -1,74 +1,89 @@
 * {box-sizing:border-box}
 [hidden] {display:none!important}
-:root {--mint:#7df7d0; --dark:#0b1722e8; --gap:clamp(10px,2.6vw,40px)}
-body {margin:0; background:#101d2a; color:white; font:600 clamp(15px,1.35vw,22px)/1.35 "Segoe UI",Tahoma,sans-serif; overflow:hidden}
+:root {--mint:#7df7d0; --dark:#0b1722e8}
+body {margin:0; background:#101d2a; color:white; font:500 16px/1.35 "Segoe UI",Tahoma,sans-serif; overflow:hidden}
 video,body::before {position:fixed; inset:0; width:100%; height:100%; z-index:-2; object-fit:cover; transform:scaleX(-1)}
 body::before {content:""; z-index:-1; background:linear-gradient(#071321a6,transparent 30%,transparent 62%,#071321bb)}
-header,footer,.actions,.brand {display:flex; align-items:center; gap:clamp(6px,1vw,16px)}
-header,footer {position:fixed; inset-inline:var(--gap)}
-header {top:2.5vh}
-.brand {margin-inline-end:auto; gap:6px; font-size:1.28em; text-shadow:0 1px 8px #000}
-.brand i {width:12px; height:12px; border-radius:50%; background:#99a1ab}
-.live i {background:var(--mint); box-shadow:0 0 12px #74ffce}
-em {font-style:normal; color:var(--mint)}
-small {font:600 13px monospace; margin-left:8px}
-button,textarea,#readout,#status,#panel {color:white; background:var(--dark); border:1px solid #ffffff40; border-radius:18px; box-shadow:0 4px 18px #0002}
-button {font:inherit; min-height:clamp(46px,7.5vh,74px); min-width:7vw; padding:6px 1.1vw; cursor:pointer; transition:background .15s}
-button:disabled {color:#99a5af; background:#26323ee8; cursor:default}
+button,select,textarea,#readout,#status,#panel,.startCard {color:white; background:var(--dark); border:1px solid #ffffff40; border-radius:14px; box-shadow:0 4px 18px #0002}
+button,select {font:inherit; min-height:46px; padding:7px 14px; cursor:pointer; transition:background .15s,border-color .15s}
+select {width:100%; color-scheme:dark}
+button:disabled,select:disabled {color:#99a5af; background:#26323ee8; cursor:default}
 button:hover:enabled {border-color:var(--mint)}
 .primary,button.target:enabled {background:var(--mint); color:#06271f}
-button.target {outline:4px solid white; outline-offset:3px}
-#tools,#readout {position:fixed; top:48%; transform:translateY(-50%); display:grid; gap:1.6vh}
-#tools {inset-inline-start:var(--gap); width:13vw; min-width:106px}
-#tools button {min-height:8.5vh}
-#readout {inset-inline-end:var(--gap); min-width:11vw; text-align:center; padding:1.5vw; color:var(--mint)}
-#letter {font:bold clamp(50px,7vw,130px)/1 "Segoe UI",sans-serif; color:white}
-#guide {position:fixed; top:15%; bottom:17%; left:max(17%, 138px); right:max(17%, 138px); border:1px dashed #ffffff80; border-radius:36px; text-align:center}
-#status {display:inline-block; padding:9px 18px; transform:translateY(-50%); font-size:.88em; max-width:100%}
-footer {bottom:2.5vh; align-items:stretch}
-textarea {font:600 clamp(21px,2.4vw,44px)/1.25 "Segoe UI",sans-serif; width:100%; min-width:0; padding:12px 20px; resize:none; height:12vh; min-height:68px}
+button.target {outline:3px solid white; outline-offset:2px}
+#startScreen {position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:radial-gradient(ellipse at 50% 34%,#164451 0,#0d2737 38%,#071321 78%)}
+#startScreen::before {content:""; position:absolute; inset:0; pointer-events:none; opacity:.2; background-image:linear-gradient(#b8fff00b 1px,transparent 1px),linear-gradient(90deg,#b8fff00b 1px,transparent 1px); background-size:48px 48px; mask-image:linear-gradient(transparent,#000)}
+.startCard {position:relative; display:flex; flex-direction:column; gap:20px; width:min(480px,92vw); padding:30px; background:linear-gradient(155deg,#102c3bf5,#091a29f7); border:1px solid #b9fff02e; border-radius:24px; box-shadow:0 28px 90px #0008,0 0 42px #47e9c015; backdrop-filter:blur(20px)}
+.startCardTop {display:flex; align-items:center; justify-content:space-between; gap:12px}
+.startCard .brand {display:flex; align-items:center; justify-content:center; gap:8px; margin:0; font-size:1.65rem; font-weight:700; letter-spacing:.01em}
+.brand i {width:12px; height:12px; border-radius:50%; background:#99a1ab}
+#startScreen .brand i {background:var(--mint); box-shadow:0 0 18px #7df7d099}
+em {font-style:normal; color:var(--mint)}
+#language,#languageMain {min-height:38px; border-radius:11px}
+.startIntro {padding:4px 0 0}
+.eyebrow {margin:0 0 8px; color:var(--mint); font-size:.72rem; font-weight:700; letter-spacing:.16em}
+.startIntro h1 {margin:0; font-size:clamp(1.7rem,4vw,2.2rem); line-height:1.15; letter-spacing:-.03em}
+#startSubtitle {margin:10px 0 0; max-width:38ch; color:#b5c8d3; font-size:.95rem; line-height:1.55}
+.fieldGroup {display:flex; flex-direction:column; gap:8px}
+.fieldGroup label {font-size:.84rem; font-weight:650; color:#dce8ee}
+.startCard select {min-height:48px; border-radius:12px; border-color:#ffffff20; background-color:#10293a}
+.cameraChoice {display:flex; gap:8px}
+.cameraChoice select {min-width:0; flex:1}
+#loadCameras {flex:0 0 auto; white-space:nowrap; border-color:#ffffff22; background:#ffffff0b}
+#cameraHelp {min-height:1.4em; text-align:center; font-size:.82rem; color:#a9bfca}
+.startButton {min-height:58px; border:0; border-radius:13px; font-size:1.08rem; font-weight:750; box-shadow:0 8px 26px #45e8c02b}
+.startButton:disabled {background:#49635f; color:#b2c2bf; box-shadow:none}
+#languageMain {position:fixed; z-index:2; top:10px; right:12px; min-height:40px; padding:4px 12px; font-size:13px}
+#brandStatus {position:fixed; z-index:2; top:8px; left:50%; transform:translateX(-50%); pointer-events:none}
+#brandStatus .brand {gap:5px; margin:0; font-size:15px; text-shadow:0 1px 8px #000}
+#brandStatus .brand i {width:8px; height:8px}
+#fps {font:500 11px monospace; margin-left:5px; color:#d5e0e9}
+main {position:fixed; inset:0; pointer-events:none}
+#guide {position:fixed; top:26vh; bottom:30vh; left:50%; transform:translateX(-50%); width:min(64vw,1220px); border:1px dashed #ffffff80; border-radius:28px; text-align:center}
+#readout {position:absolute; top:9px; left:50%; transform:translateX(-50%); display:flex; align-items:baseline; gap:8px; padding:4px 10px; color:var(--mint); white-space:nowrap}
+#letter {font:bold 24px/1 "Segoe UI",sans-serif; color:white}
+#confidence {font-size:13px}
+#status {position:absolute; top:47px; left:50%; transform:translateX(-50%); display:inline-block; max-width:90%; padding:5px 12px; font-size:13px}
+#text,#finalText {font:500 clamp(15px,1vw,18px)/1.25 "Segoe UI",sans-serif; min-width:0; padding:9px 12px; resize:none; text-align:start}
+#text {position:fixed; top:12px; left:12px; width:32vw; height:10vh; min-height:64px; max-height:108px; pointer-events:auto}
+#finalText {width:100%; height:16vh; max-height:none}
 textarea::placeholder {color:#c0cbd5}
-footer button {min-width:18vw}
-#panel {position:fixed; top:16%; bottom:4%; left:9%; right:9%; padding:2vh 2vw; display:flex; flex-direction:column; justify-content:center; gap:1.7vh; background:#071728b8; overflow:auto}
-.actions {flex-wrap:wrap}
-.actions button {flex:1}
-#feedback {text-align:center; font-size:.85em}
+#controlBar {position:fixed; z-index:2; top:52px; left:50%; transform:translateX(-50%); display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; width:min(55vw,1100px); pointer-events:auto}
+#controlBar button {min-width:0; height:46px; min-height:46px; padding:4px 7px; font-size:15px; white-space:normal; line-height:1.1}
+#panel {position:fixed; z-index:3; top:12%; bottom:3%; left:9%; right:9%; padding:2vh 2vw; display:flex; flex-direction:column; justify-content:center; gap:1.7vh; background:#071728ed; overflow:auto}
+#panel textarea {width:100%; height:16vh; max-height:none}
+.actions {display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+.actions button {flex:1; min-width:100px}
+#feedback {text-align:center; font-size:.9em}
 #apply {overflow:auto; max-height:15vh; overflow-wrap:anywhere}
 #keys {display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
-#keys button {min-width:0; min-height:8vh; padding:3px}
+#keys button {min-width:0; min-height:7vh; padding:3px}
 #cursor {position:fixed; z-index:10; pointer-events:none; width:38px; height:38px; border-radius:50%; transform:translate(-50%,-50%); background:conic-gradient(#03f7ba var(--fill,0%),#ffffff66 0); box-shadow:0 0 0 2px #1238}
 #cursor::after {content:""; position:absolute; inset:6px; background:#102438; border:8px solid white; border-radius:50%}
 #mesh {position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1}
-#exit {background:#802e3bef}
-#exit.target {background:#f76970; color:white}
-#notice {position:fixed; z-index:9; top:14%; left:50%; transform:translateX(-50%); background:var(--dark); padding:12px 20px; border-radius:14px; pointer-events:none}
-#model {min-width:10em}
-#camera {min-width:10em}
-#fps {min-width:8ch}
-@media(max-width:1000px) {
-  header {font-size:14px}
-  #fps {display:none}
-  #model,#camera {min-width:0}
+@media(max-width:900px) {
+  #guide {width:80vw}
+  #text {width:32vw}
+  #controlBar {width:55vw; gap:5px}
+  #controlBar button {padding:4px; font-size:12px}
 }
-@media(max-width:760px) {
-  header {flex-wrap:wrap; top:1.5vh}
-  .brand {width:100%; justify-content:center}
-  header button {flex:1; font-size:12px; min-height:44px; padding:4px; overflow-wrap:anywhere}
-  #tools {min-width:0; width:22vw}
-  #tools button {font-size:14px; padding:3px}
-  #status {font-size:13px; padding:6px}
-  #guide {top:23%; bottom:19%; left:25%; right:25%}
-  #panel {inset:19% 2% 2%}
-  .actions button {min-width:26%; min-height:48px; font-size:14px}
-  #keys button {min-height:7vh}
-  #letter {font-size:40px}
-}
-@media(max-height:540px) {
-  .brand {display:none}
-  header {top:1vh}
-  header button,.actions button {min-height:36px}
-  #panel {inset:15% 3% 1%; justify-content:safe center}
+@media(max-width:600px) {
+  body {font-size:14px}
+  #guide {width:96vw; border-radius:18px}
+  #text {width:40vw; height:10vh; min-height:56px}
+  #controlBar {grid-template-columns:repeat(3,minmax(0,1fr)); width:90vw; gap:5px}
+  #controlBar button {height:44px; min-height:44px; font-size:12px}
+  #languageMain {top:5px; right:5px; padding:3px 7px; font-size:11px}
+  #brandStatus {top:5px}
+  #controlBar {top:48px}
+  #panel {inset:13% 3% 2%}
+  .actions button {min-width:28%; min-height:44px; font-size:13px}
   #keys button {min-height:6vh}
-  #status {padding:3px}
-  textarea {min-height:42px; padding:4px}
+}
+@media(max-height:600px) {
+  #text {height:10vh; min-height:45px}
+  #controlBar button {height:46px; min-height:46px}
+  #startScreen {padding:8px}
+  .startCard {gap:12px; padding:20px; max-height:96vh; overflow:auto}
+  .startCard button,.startCard select {min-height:38px}
 }

@@ -5,10 +5,6 @@ if exist ".venv\Scripts\python.exe" (
   ".venv\Scripts\python.exe" -c "import sys" >nul 2>&1
   if not errorlevel 1 goto ready
 )
-if exist ".venv\Lib\site-packages\mediapipe" if exist "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" (
-  "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" run.py
-  goto done
-)
 if not exist ".asl-env\Scripts\python.exe" (
   py -3.12 -m venv .asl-env || goto failed
 )

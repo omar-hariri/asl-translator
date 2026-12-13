@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 from preprocessing.crop_hand import crop_box, find_landmarks, hand_box
-from training.landmark.random_forest import model as forest
+from training.landmark.random_forest.v2 import predict as forest
 
 IMAGE_DIR = Path(__file__).resolve().parents[1] / "models/image/mobilenet_v2"
 

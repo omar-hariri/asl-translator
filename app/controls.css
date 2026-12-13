@@ -1,0 +1,11 @@
+/* Two button columns beside the sign box. app.js sets their position and size. */
+#controlBar { display: contents !important; }
+#controlBar button {
+  position: fixed !important; margin: 0 !important; z-index: 5;
+  font-size: 1.5rem; font-weight: 700; border-radius: 22px;
+  border: 2px solid #56f6da; background: #082039d9; color: #fff;
+}
+#controlBar button.primary { background: #0b7a6d; }
+#controlBar button:disabled { opacity: .45; }
+#controlBar button.target { background: #ffd36a; color: #082039; }
+#feedback { position: fixed; left: 0; right: 0; bottom: 8px; text-align: center; z-index: 6; pointer-events: none; }

@@ -4,46 +4,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cortex ASL</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/controls.css">
 <body>
-<video autoplay muted playsinline></video>
+<video muted playsinline></video>
 <canvas id="mesh" aria-hidden="true"></canvas>
-<header>
-  <div class="brand" dir="ltr"><i></i>Cortex <em>ASL</em><small id="fps">— FPS</small></div>
-  <button id="model" dir="ltr">Random Forest</button>
-  <button id="language">English</button>
-  <button id="camera"></button>
-  <button id="minimize" data-key="minimize"></button>
-  <button id="exit" data-key="exit"></button>
-</header>
-<div id="notice" role="status" hidden></div>
-<main>
-  <div id="guide"><span id="status" role="status"></span></div>
-  <aside id="readout"><output id="letter">—</output><span id="confidence"></span></aside>
-  <div id="tools">
+<div id="startScreen">
+  <section class="startCard">
+    <div class="startCardTop">
+      <div class="brand" dir="ltr"><i></i>Cortex <em>ASL</em></div>
+      <button id="language"></button>
+    </div>
+    <div class="startIntro"><p class="eyebrow" id="startEyebrow"></p><h1 id="startTitle"></h1><p id="startSubtitle"></p></div>
+    <div class="fieldGroup">
+      <label for="modelChoice" id="modelLabel"></label>
+      <select id="modelChoice"><option value="forest"></option><option value="image"></option></select>
+    </div>
+    <div class="fieldGroup">
+      <label for="cameraDevice" id="cameraLabel"></label>
+      <div class="cameraChoice">
+        <select id="cameraDevice" disabled></select>
+        <button id="loadCameras"></button>
+      </div>
+    </div>
+    <div id="cameraHelp" role="status"></div>
+    <button class="primary startButton" id="start" disabled></button>
+  </section>
+</div>
+<button id="languageMain" hidden></button>
+<div id="brandStatus" dir="ltr"><div class="brand"><i></i>Cortex <em>ASL</em><small id="fps">— FPS</small></div></div>
+<main hidden>
+  <div id="guide"><div id="readout"><output id="letter">—</output><span id="confidence"></span></div><span id="status" role="status"></span></div>
+  <textarea id="text" dir="ltr" maxlength="500" spellcheck="false" readonly></textarea>
+  <div id="controlBar">
     <button id="space" data-key="space"></button>
     <button id="remove" data-key="remove"></button>
     <button id="clear" data-key="clear"></button>
-    <button id="edit" data-key="edit"></button>
-  </div>
-  <footer>
-    <textarea id="text" dir="ltr" maxlength="500" spellcheck="false"></textarea>
-    <button class="primary" id="review" data-key="review" disabled></button>
-  </footer>
-</main>
-<section id="panel" hidden>
-  <textarea id="finalText" dir="ltr" maxlength="500"></textarea>
-  <div id="keys" dir="ltr" hidden></div>
-  <div class="actions">
-    <button id="back" data-key="back"></button>
-    <button id="keyboard" data-key="edit"></button>
-    <button id="original" data-key="original"></button>
-    <button id="suggest" data-key="suggest"></button>
-    <button id="save" data-key="save"></button>
-    <button id="speak" class="primary" data-key="speak"></button>
+    <button id="speak" class="primary" data-key="speak" disabled></button>
   </div>
   <div id="feedback" role="status"></div>
-  <button id="apply" hidden dir="ltr"></button>
-</section>
+</main>
 <div id="cursor" hidden></div>
 <script src="/app.js"></script>
 </body>

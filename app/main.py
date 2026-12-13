@@ -21,20 +21,8 @@ from app.tts import speak
 
 WEB = Path(__file__).resolve().parent
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-          "/style.css": ("style.css", "text/css")}
-
-
-def suggest(text):
-    model = os.getenv("ASL_OLLAMA_MODEL")
-    if not model:
-        return ""
-    payload = {"model": model, "stream": False,
-               "system": "Correct spelling of English fingerspelling. Reply only with corrected text.",
-               "prompt": text, "options": {"num_predict": 128}}
-    request = Request("http://127.0.0.1:11434/api/generate", json.dumps(payload).encode(),
-                      {"Content-Type": "application/json"})
-    with urlopen(request, timeout=12) as response:
-        return json.load(response)["response"].strip()[:500]
+          "/style.css": ("style.css", "text/css"),
+          "/controls.css": ("controls.css", "text/css")}
 
 
 def minimize_window(title):
@@ -101,8 +89,6 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json({"closed": True})
                 self.server.shutdown()
                 return
-            if self.path == "/suggest":
-                return self.send_json({"suggestion": suggest(text)})
             if self.path == "/play" and os.name == "nt":
                 # Camera dwell clicks do not grant browser audio activation.
                 import winsound

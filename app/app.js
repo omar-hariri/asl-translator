@@ -1,39 +1,39 @@
 const byId = id => document.getElementById(id);
 const video = document.querySelector("video");
+const cameraDevice = byId("cameraDevice");
 const canvas = document.createElement("canvas");
 const context = canvas.getContext("2d");
 const text = byId("text");
-const panel = byId("panel");
-const finalText = byId("finalText");
 const cursor = byId("cursor");
 const feedback = byId("feedback");
+const startScreen = byId("startScreen");
+const modelChoice = byId("modelChoice");
 let language = localStorage.getItem("language") === "en" ? "en" : "ar";
 let stream, audio, session, target, targetStart, lastSeen, lockPoint;
-let revision = 0, blockedUntil = 0, clearUntil = 0;
-let mode = "forest", paused = false, statusKey = "loading", feedbackKey = "";
+let revision = 0, blockedUntil = 0;
+const DWELL_MS = 550;
+let mode = "forest", statusKey = "loading", feedbackKey = "";
+let cameraListLoaded = false;
 const phrases = {
-  minimize: ["− تصغير", "− Minimize"], exit: ["× خروج", "× Exit"],
-  closed: ["تم إيقاف الكاميرا والتطبيق. يمكنك إغلاق النافذة.", "Camera and app stopped. You can close this window."],
-  minimizeHelp: ["للتصغير اضغط Windows مع السهم للأسفل", "Press Windows + Down to minimize"],
-  exitFailed: ["تم إيقاف الكاميرا. لإيقاف الخادم اضغط Ctrl+C في نافذة التشغيل.", "Camera stopped. Press Ctrl+C in the terminal to stop the server."],
+  startTitle: ["ابدأ رحلتك مع لغة الإشارة", "Start signing with confidence"],
+  startSubtitle: ["اختر نموذج التعرّف والكاميرا، ثم ابدأ الترجمة مباشرة.", "Choose a recognition model and camera, then start translating."],
+  startEyebrow: ["مترجم لغة الإشارة", "SIGN LANGUAGE TRANSLATOR"],
+  modelLabel: ["اختر النموذج", "Choose model"],
+  cameraLabel: ["اختر الكاميرا", "Choose camera"], loadCameras: ["السماح بالكاميرات", "Allow cameras"],
+  cameraPermission: ["اسمح باستخدام الكاميرا لعرض أسمائها", "Allow camera access to show camera names"],
+  cameraReady: ["تم تحميل الكاميرات", "Cameras loaded"], cameraMissing: ["لم يتم العثور على كاميرا", "No camera found"],
+  forestModel: ["الغابة العشوائية (v2)", "Random Forest (v2)"], imageModel: ["MobileNetV2", "MobileNetV2"],
+  cameraSource: ["مصدر الكاميرا", "Camera source"],
   space: ["مسافة", "Space"], remove: ["حذف حرف", "Delete"], clear: ["مسح الكل", "Clear all"],
-  confirm: ["تأكيد المسح", "Confirm clear"], edit: ["لوحة الحروف", "Keyboard"],
-  review: ["مراجعة ونطق", "Review & speak"], back: ["رجوع", "Back"],
-  original: ["الأصل", "Original"], suggest: ["تصحيح", "Suggest"],
-  save: ["حفظ", "Save"], speak: ["تأكيد ونطق", "Confirm & speak"],
-  pause: ["إيقاف التهجئة", "Pause signing"], resume: ["متابعة التهجئة", "Resume signing"],
-  start: ["تشغيل الكاميرا", "Start camera"], loading: ["جارٍ تشغيل الكاميرا…", "Starting camera…"],
+  speak: ["تحدث", "Speak"],
+  start: ["ابدأ", "Start"], loading: ["جارٍ تشغيل الكاميرا…", "Starting camera…"],
   idle: ["هجّئ في الوسط أو ثبّت السبابة فوق زر", "Sign in the center or hold your index finger over a control"],
   signing: ["ثبّت الحرف في الوسط", "Hold your sign in the center"],
   hover: ["ثبّت السبابة حتى تكتمل الدائرة", "Hold your index finger until the ring fills"],
-  paused: ["التهجئة متوقفة، المؤشر يعمل", "Signing paused · pointer active"],
   error: ["تحقق من إذن الكاميرا وأعد التشغيل", "Check camera access and restart"],
   failure: ["تعذّرت المعالجة، أعد تشغيل الكاميرا", "Processing failed. Restart the camera"],
   limit: ["بلغ النص 500 محرف", "500 character limit reached"],
   placeholder: ["ستظهر الحروف هنا", "Your letters appear here"],
-  wait: ["جارٍ طلب اقتراح…", "Getting a suggestion…"],
-  choose: ["اختر الاقتراح لاعتماده", "Select the suggestion to use it"],
-  unavailable: ["الاقتراح غير متاح", "Suggestion unavailable"],
   preparing: ["جارٍ تجهيز الصوت…", "Preparing audio…"],
   playing: ["تم تشغيل الصوت", "Playing audio"],
   failed: ["تعذّر تشغيل الصوت", "Audio unavailable"]
@@ -50,19 +50,32 @@ function notify(key) {
 function translate() {
   document.documentElement.lang = language;
   document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  byId("language").textContent = language === "ar" ? "English" : "العربية";
-  byId("camera").textContent = tr(!stream ? "start" : paused ? "resume" : "pause");
+  const languageLabel = language === "ar" ? "English" : "العربية";
+  byId("language").textContent = languageLabel;
+  byId("languageMain").textContent = languageLabel;
+  cameraDevice.setAttribute("aria-label", tr("cameraSource"));
+  byId("modelLabel").textContent = tr("modelLabel");
+  byId("cameraLabel").textContent = tr("cameraLabel");
+  byId("startEyebrow").textContent = tr("startEyebrow");
+  byId("startTitle").textContent = tr("startTitle");
+  byId("startSubtitle").textContent = tr("startSubtitle");
+  byId("loadCameras").textContent = tr("loadCameras");
+  modelChoice.options[0].textContent = tr("forestModel");
+  modelChoice.options[1].textContent = tr("imageModel");
+  byId("start").textContent = tr("start");
+  byId("cameraHelp").textContent = tr(cameraListLoaded ? (cameraDevice.options.length ? "cameraReady" : "cameraMissing") : "cameraPermission");
   document.querySelectorAll("[data-key]").forEach(el => el.textContent = tr(el.dataset.key));
   text.placeholder = tr("placeholder");
-  finalText.placeholder = tr("placeholder");
   showStatus(statusKey);
   notify(feedbackKey);
 }
-byId("language").onclick = () => {
+function toggleLanguage() {
   language = language === "ar" ? "en" : "ar";
   localStorage.setItem("language", language);
   translate();
-};
+}
+byId("language").onclick = toggleLanguage;
+byId("languageMain").onclick = toggleLanguage;
 
 async function post(path, body, headers = {}) {
   const response = await fetch(path, {method:"POST", headers, body, signal:AbortSignal.timeout(30000)});
@@ -71,23 +84,27 @@ async function post(path, body, headers = {}) {
 }
 function updateText(value) {
   text.value = value.slice(0, 500);
-  byId("review").disabled = !text.value.trim();
   text.scrollTop = text.scrollHeight;
-  clearUntil = 0;
-  byId("clear").textContent = tr("clear");
+  invalidate();
 }
-text.oninput = () => { byId("review").disabled = !text.value.trim(); };
 byId("space").onclick = () => updateText(text.value + " ");
 byId("remove").onclick = () => updateText(text.value.slice(0, -1));
-byId("clear").onclick = () => {
-  if (!text.value) return;
-  if (performance.now() < clearUntil) return updateText("");
-  clearUntil = performance.now() + 5000;
-  byId("clear").textContent = tr("confirm");
-  setTimeout(() => {
-    if (performance.now() >= clearUntil) byId("clear").textContent = tr("clear");
-  }, 5050);
-};
+byId("clear").onclick = () => updateText("");
+
+// Keep the two button columns right beside the sign box.
+function placeControls() {
+  if (document.querySelector("main").hidden) return;
+  const box = byId("guide").getBoundingClientRect();
+  const width = Math.min(170, innerWidth * 0.18), height = Math.min(130, box.height * 0.42), gap = 32;
+  const left = Math.max(8, box.left - gap - width);
+  const right = Math.min(innerWidth - width - 8, box.right + gap);
+  const middle = box.top + box.height / 2;
+  [["space", left, -1], ["remove", left, 1], ["speak", right, -1], ["clear", right, 1]].forEach(([id, x, side]) => {
+    Object.assign(byId(id).style, {left: x + "px", width: width + "px", height: height + "px",
+      top: middle + (side < 0 ? -height - 12 : 12) + "px"});
+  });
+}
+window.addEventListener("resize", placeControls);
 
 // Map camera coordinates through the same mirrored cover transform as the preview.
 function project(x, y) {
@@ -213,8 +230,7 @@ function point(result, now) {
     targetStart = now;
     button.classList.add("target");
   }
-  const duration = button.id === "exit" ? 1500 : 850;
-  const progress = Math.min(1, (now - targetStart) / duration);
+  const progress = Math.min(1, (now - targetStart) / DWELL_MS);
   cursor.style.setProperty("--fill", progress * 100 + "%");
   if (progress === 1) {
     releaseTarget();
@@ -234,11 +250,15 @@ function render(result) {
     const [cx,cy] = project((x+right)/(2*canvas.width), (y+bottom)/(2*canvas.height));
     centered = cx > guide.left && cx < guide.right && cy > guide.top && cy < guide.bottom;
   }
-  const signing = centered && panel.hidden && !paused && now > blockedUntil && !document.hidden;
+  const signing = centered && now > blockedUntil && !document.hidden;
   byId("letter").textContent = signing ? result.letter : "—";
   byId("confidence").textContent = signing ? Math.round(result.confidence*100) + "%" : "";
-  if (signing && result.accepted) updateText(text.value + result.accepted);
-  showStatus(hovering ? "hover" : paused ? "paused" : text.value.length >= 500 ? "limit" :
+  if (result.accepted) {
+    if (signing) updateText(text.value + result.accepted);
+    // The server already marked this letter as typed. Start a new session so it can be signed again.
+    else session = crypto.randomUUID();
+  }
+  showStatus(hovering ? "hover" : text.value.length >= 500 ? "limit" :
     signing ? "signing" : "idle");
 }
 function resetSession() {
@@ -251,7 +271,7 @@ document.addEventListener("click", event => {
 }, true);
 
 async function recognize(source) {
-  let start = performance.now(), count = 0;
+  let started = performance.now(), count = 0;
   try {
     while (source === stream) {
       if (document.hidden) {
@@ -262,16 +282,16 @@ async function recognize(source) {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.88));
       if (id !== session) continue;
-      const tracking = paused || !panel.hidden || performance.now() < blockedUntil;
+      const tracking = performance.now() < blockedUntil;
       const response = await post("/frame", blob, {Session:id, Model:mode, Tracking:tracking ? "only" : "both"});
       const result = await response.json();
       if (id !== session) continue;
       render(result);
       count++;
-      const elapsed = performance.now() - start;
+      const elapsed = performance.now() - started;
       if (elapsed >= 1000) {
-        byId("fps").textContent = (1000 * count / elapsed).toFixed(1) + " FPS";
-        start = performance.now();
+        byId("fps").textContent = `${(1000 * count / elapsed).toFixed(1)} FPS`;
+        started = performance.now();
         count = 0;
       }
     }
@@ -289,63 +309,80 @@ function stop(key) {
   showStatus(key);
   translate();
 }
-async function startCamera() {
-  byId("camera").disabled = true;
+async function loadCameras() {
+  const button = byId("loadCameras");
+  button.disabled = true;
+  byId("cameraHelp").textContent = tr("loading");
   try {
-    stream = await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720}});
+    const permissionStream = await navigator.mediaDevices.getUserMedia({video:true});
+    permissionStream.getTracks().forEach(track => track.stop());
+    const devices = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === "videoinput");
+    cameraDevice.replaceChildren(...devices.map((device, index) => {
+      const option = document.createElement("option");
+      option.value = device.deviceId;
+      option.textContent = device.label || `Camera ${index + 1}`;
+      return option;
+    }));
+    const savedDevice = localStorage.getItem("cameraDeviceId");
+    cameraDevice.value = devices.some(device => device.deviceId === savedDevice) ? savedDevice : (devices[0]?.deviceId || "");
+    cameraDevice.disabled = devices.length === 0;
+    cameraListLoaded = true;
+    byId("start").disabled = devices.length === 0;
+    byId("cameraHelp").textContent = tr(devices.length ? "cameraReady" : "cameraMissing");
+  } catch {
+    byId("cameraHelp").textContent = tr("cameraPermission");
+  } finally {
+    button.disabled = false;
+  }
+}
+byId("loadCameras").onclick = loadCameras;
+
+async function startCamera() {
+  byId("start").disabled = true;
+  byId("cameraHelp").textContent = tr("loading");
+  try {
+    const previous = stream;
+    previous?.getVideoTracks().forEach(track => { track.onended = null; });
+    previous?.getTracks().forEach(track => track.stop());
+    const selectedDevice = cameraDevice.value;
+    if (!selectedDevice) throw new Error("Choose a camera first");
+    const videoConstraints = {width:1280,height:720};
+    if (selectedDevice) videoConstraints.deviceId = {exact:selectedDevice};
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({video:videoConstraints});
+    } catch (error) {
+      if (error.name !== "OverconstrainedError") throw error;
+      stream = await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:selectedDevice}}});
+    }
     video.srcObject = stream;
     stream.getVideoTracks()[0].onended = () => stop("error");
     await video.play();
+    localStorage.setItem("cameraDeviceId", selectedDevice);
+    mode = modelChoice.value;
     canvas.width = 640;
     canvas.height = Math.round(640 * video.videoHeight / video.videoWidth);
     document.body.classList.add("live");
+    startScreen.hidden = true;
+    document.querySelector("main").hidden = false;
+    byId("languageMain").hidden = false;
     resetSession();
     translate();
+    placeControls();
     recognize(stream);
   } catch {
-    stop("error");
+    stream?.getTracks().forEach(track => track.stop());
+    stream = video.srcObject = null;
+    byId("cameraHelp").textContent = tr("error");
   } finally {
-    byId("camera").disabled = false;
+    byId("start").disabled = !cameraDevice.value;
   }
 }
-byId("camera").onclick = () => {
-  if (!stream) return startCamera();
-  paused = !paused;
-  translate();
-};
-const notice = byId("notice");
-byId("minimize").onclick = async () => {
-  try {
-    const response = await post("/minimize", "minimize");
-    if ((await response.json()).minimized) return;
-  } catch {
-    // A native window may be unavailable when running in a browser tab.
-  }
-  notice.textContent = tr("minimizeHelp");
-  notice.hidden = false;
-  setTimeout(() => { notice.hidden = true; }, 3500);
-};
-byId("exit").onclick = async () => {
-  invalidate();
-  stop("closed");
-  document.querySelectorAll("main, header, #panel").forEach(el => el.hidden = true);
-  notice.hidden = false;
-  notice.textContent = tr("closed");
-  try {
-    await post("/exit", "exit");
-    window.close();
-  } catch {
-    notice.textContent = tr("exitFailed");
-  }
-};
+byId("start").onclick = () => startCamera();
+cameraDevice.onchange = () => { if (cameraDevice.value) localStorage.setItem("cameraDeviceId", cameraDevice.value); };
 document.addEventListener("visibilitychange", () => {
   clearHand();
   resetSession();
 });
-byId("model").onclick = () => {
-  mode = mode === "forest" ? "image" : "forest";
-  byId("model").textContent = mode === "forest" ? "Random Forest" : "MobileNetV2";
-};
 window.addEventListener("pagehide", () => stop("loading"));
 function invalidate() {
   revision++;
@@ -354,71 +391,15 @@ function invalidate() {
   audio = null;
   window.speechSynthesis?.cancel();
   notify("");
-  byId("apply").hidden = true;
-  byId("speak").disabled = !finalText.value.trim();
-}
-function keyboard(open) {
-  byId("keys").hidden = !open;
-  byId("suggest").hidden = open;
-  byId("original").hidden = open;
-  byId("keyboard").hidden = open;
-}
-function review(editing) {
-  finalText.value = text.value;
-  invalidate();
-  keyboard(editing);
-  document.querySelector("main").hidden = true;
-  panel.hidden = false;
-}
-function closePanel() {
-  invalidate();
-  panel.hidden = true;
-  document.querySelector("main").hidden = false;
-}
-byId("review").onclick = () => review(false);
-byId("edit").onclick = () => review(true);
-byId("keyboard").onclick = () => { invalidate(); keyboard(true); };
-byId("back").onclick = closePanel;
-byId("save").onclick = () => { updateText(finalText.value); closePanel(); };
-finalText.oninput = invalidate;
-byId("original").onclick = () => { finalText.value = text.value; invalidate(); };
-for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZ ⌫") {
-  const button = document.createElement("button");
-  button.textContent = key === " " ? "␣" : key;
-  button.onclick = () => {
-    finalText.value = key === "⌫" ? finalText.value.slice(0,-1) : (finalText.value + key).slice(0,500);
-    finalText.scrollTop = finalText.scrollHeight;
-    invalidate();
-  };
-  byId("keys").append(button);
+  byId("speak").disabled = !text.value.trim();
 }
 
-byId("suggest").onclick = async () => {
-  if (!finalText.value.trim()) return;
+async function speakText(value, button) {
   invalidate();
   const version = revision;
-  notify("wait");
-  try {
-    const {suggestion} = await (await post("/suggest", finalText.value)).json();
-    if (version !== revision) return;
-    if (!suggestion) throw new Error();
-    notify("choose");
-    const apply = byId("apply");
-    apply.textContent = suggestion;
-    apply.hidden = false;
-    apply.onclick = () => { finalText.value = suggestion; invalidate(); };
-  } catch {
-    if (version === revision) notify("unavailable");
-  }
-};
-
-byId("speak").onclick = async () => {
-  invalidate();
-  const version = revision;
-  const approved = finalText.value.trim();
+  const approved = value.trim();
   if (!approved) return;
-  updateText(approved);
-  byId("speak").disabled = true;
+  button.disabled = true;
   notify("preparing");
   try {
     const blob = await (await post("/speak", approved)).blob();
@@ -443,8 +424,8 @@ byId("speak").onclick = async () => {
       speechSynthesis.speak(utterance);
     }
   } finally {
-    if (version === revision) byId("speak").disabled = false;
+    if (version === revision) button.disabled = false;
   }
-};
+}
+byId("speak").onclick = () => speakText(text.value, byId("speak"));
 translate();
-startCamera();
