@@ -36,6 +36,7 @@ __pycache__/
 *.pkl
 *.joblib
 !models/landmark/random_forest/landmark_rf.joblib
+!models/landmark/random_forest/landmark_rf_v2_final.joblib
 # Logs
 logs/
 *.log
