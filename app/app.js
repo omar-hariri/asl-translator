@@ -10,7 +10,7 @@ const startScreen = byId("startScreen");
 const modelChoice = byId("modelChoice");
 let language = localStorage.getItem("language") === "en" ? "en" : "ar";
 let stream, audio, session, target, targetStart, lastSeen, lockPoint;
-let revision = 0, blockedUntil = 0;
+let revision = 0, blockedUntil = 0, clearUntil = 0;
 const DWELL_MS = 550;
 let mode = "forest", statusKey = "loading", feedbackKey = "";
 let cameraListLoaded = false;
@@ -25,7 +25,8 @@ const phrases = {
   forestModel: ["الغابة العشوائية (v2)", "Random Forest (v2)"], imageModel: ["MobileNetV2", "MobileNetV2"],
   cameraSource: ["مصدر الكاميرا", "Camera source"],
   space: ["مسافة", "Space"], remove: ["حذف حرف", "Delete"], clear: ["مسح الكل", "Clear all"],
-  speak: ["تحدث", "Speak"],
+  confirm: ["تأكيد المسح", "Confirm clear"],
+  speak: ["تحدث", "Speak"], restart: ["إعادة التشغيل", "Restart"],
   start: ["ابدأ", "Start"], loading: ["جارٍ تشغيل الكاميرا…", "Starting camera…"],
   idle: ["هجّئ في الوسط أو ثبّت السبابة فوق زر", "Sign in the center or hold your index finger over a control"],
   signing: ["ثبّت الحرف في الوسط", "Hold your sign in the center"],
@@ -72,10 +73,12 @@ function translate() {
 function toggleLanguage() {
   language = language === "ar" ? "en" : "ar";
   localStorage.setItem("language", language);
+  clearUntil = 0;
   translate();
 }
 byId("language").onclick = toggleLanguage;
 byId("languageMain").onclick = toggleLanguage;
+byId("restart").onclick = () => stop("cameraReady");
 
 async function post(path, body, headers = {}) {
   const response = await fetch(path, {method:"POST", headers, body, signal:AbortSignal.timeout(30000)});
@@ -85,11 +88,21 @@ async function post(path, body, headers = {}) {
 function updateText(value) {
   text.value = value.slice(0, 500);
   text.scrollTop = text.scrollHeight;
+  clearUntil = 0;
+  byId("clear").textContent = tr("clear");
   invalidate();
 }
 byId("space").onclick = () => updateText(text.value + " ");
 byId("remove").onclick = () => updateText(text.value.slice(0, -1));
-byId("clear").onclick = () => updateText("");
+byId("clear").onclick = () => {
+  if (!text.value) return;
+  if (performance.now() < clearUntil) return updateText("");
+  clearUntil = performance.now() + 5000;
+  byId("clear").textContent = tr("confirm");
+  setTimeout(() => {
+    if (performance.now() >= clearUntil) byId("clear").textContent = tr("clear");
+  }, 5050);
+};
 
 // Keep the two button columns right beside the sign box.
 function placeControls() {
@@ -211,7 +224,7 @@ function point(result, now) {
   cursor.hidden = false;
   cursor.style.left = x + "px";
   cursor.style.top = y + "px";
-  let button = document.elementFromPoint(x,y)?.closest("button");
+  let button = document.elementFromPoint(x,y)?.closest("button:not(#restart)");
   // Keep a small margin around the current target so edge noise doesn't reset dwell.
   if (target && target !== button) {
     const rect = target.getBoundingClientRect();
@@ -308,6 +321,11 @@ function stop(key) {
   byId("fps").textContent = "— FPS";
   showStatus(key);
   translate();
+  document.querySelector("main").hidden = true;
+  byId("languageMain").hidden = true;
+  byId("restart").hidden = true;
+  startScreen.hidden = false;
+  byId("cameraHelp").textContent = tr(key);
 }
 async function loadCameras() {
   const button = byId("loadCameras");
@@ -365,6 +383,7 @@ async function startCamera() {
     startScreen.hidden = true;
     document.querySelector("main").hidden = false;
     byId("languageMain").hidden = false;
+    byId("restart").hidden = false;
     resetSession();
     translate();
     placeControls();

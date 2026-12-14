@@ -117,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.session != (session, mode):
             self.server.session = (session, mode)
             threshold = 0.45 if mode == "forest" else 0.75
-            self.server.stability = StabilityFilter(window=7, min_conf=threshold)
+            self.server.stability = StabilityFilter(window=7, min_conf=threshold, hold=0.8, release=0.2)
         tracking_only = self.headers.get("Tracking") == "only"
         result = classify(frame, mode, tracking_only) or {"letter": None, "confidence": 0, "box": None}
         result["accepted"] = self.server.stability.update(result["letter"], result["confidence"])

@@ -246,7 +246,26 @@ python -m app.tts HELLO MY NAME IS ABBAS
 
 It saves `tts_test.mp3` and `tts_test.wav` in your temp folder and prints where they are and how long each took.
 
-## 8. Tests
+## 8. Run the App
+
+On Windows, run this from the project folder:
+
+```powershell
+.\Start-ASL.cmd
+```
+
+It starts a local server and opens the app in Chrome or Edge. You can also run `python run.py` with the virtual environment activated, and add `--port 8877` if the default port (8765) is busy.
+
+1. Choose the model: Random Forest (v2) or MobileNetV2.
+2. Press **Allow cameras**, choose your camera, then press **Start**.
+3. Hold each sign still inside the dashed box. A letter is typed when at least 6 of the last 7 frames agree and you hold it for about one second.
+4. To type the same letter twice, relax your hand for a moment, then make the sign again.
+5. To press Space, Delete, Clear all or Speak, hold your index finger over the button. Clear all must be pressed twice.
+6. Press **Restart** with the mouse to go back and change the model or camera. Your text is kept.
+
+The app uses the offline Windows voice, so it works without internet. The Arabic guide is in `docs/ASL-AR.md`.
+
+## 9. Tests
 
 Run all tests from the project folder:
 
@@ -254,7 +273,7 @@ Run all tests from the project folder:
 python -m pytest tests -q
 ```
 
-## 9. Git Ignore
+## 10. Git Ignore
 
 Dataset files should not be uploaded to GitHub.
 

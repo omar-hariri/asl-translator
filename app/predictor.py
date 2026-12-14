@@ -6,7 +6,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from preprocessing.crop_hand import crop_box, find_landmarks, hand_box
+from preprocessing.crop_hand import crop_box, hand_box, track_landmarks
 from training.landmark.random_forest.v2 import predict as forest
 
 IMAGE_DIR = Path(__file__).resolve().parents[1] / "models/image/mobilenet_v2"
@@ -52,7 +52,7 @@ def pointer(points, width, height):
 
 def classify(frame, mode, tracking_only=False):
     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    points = find_landmarks(rgb, retry=False)
+    points = track_landmarks(rgb)
     if points is None:
         return None
     height, width = rgb.shape[:2]
@@ -66,8 +66,8 @@ def classify(frame, mode, tracking_only=False):
             return None
         letter, confidence = predict(crop)
     elif mode == "forest":
-        # Match extract_landmarks.py before the forest's wrist normalization.
-        letter, confidence = forest.predict(landmark_model(), points / [width, height, width])
+        # The forest was trained on square photos, so x and y need the same scale.
+        letter, confidence = forest.predict(landmark_model(), points / width)
     else:
         raise ValueError("Unknown model")
     return {**hand, "letter": letter, "confidence": confidence, "box": box}
