@@ -34,6 +34,7 @@ em {font-style:normal; color:var(--mint)}
 .startButton {min-height:58px; border:0; border-radius:13px; font-size:1.08rem; font-weight:750; box-shadow:0 8px 26px #45e8c02b}
 .startButton:disabled {background:#49635f; color:#b2c2bf; box-shadow:none}
 #languageMain {position:fixed; z-index:2; top:10px; right:12px; min-height:40px; padding:4px 12px; font-size:13px}
+#restart {position:fixed; z-index:2; top:58px; right:12px; min-height:40px; padding:4px 12px; font-size:13px}
 #brandStatus {position:fixed; z-index:2; top:8px; left:50%; transform:translateX(-50%); pointer-events:none}
 #brandStatus .brand {gap:5px; margin:0; font-size:15px; text-shadow:0 1px 8px #000}
 #brandStatus .brand i {width:8px; height:8px}
@@ -74,6 +75,7 @@ textarea::placeholder {color:#c0cbd5}
   #controlBar {grid-template-columns:repeat(3,minmax(0,1fr)); width:90vw; gap:5px}
   #controlBar button {height:44px; min-height:44px; font-size:12px}
   #languageMain {top:5px; right:5px; padding:3px 7px; font-size:11px}
+  #restart {top:50px; right:5px; padding:3px 7px; font-size:11px}
   #brandStatus {top:5px}
   #controlBar {top:48px}
   #panel {inset:13% 3% 2%}

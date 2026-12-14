@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 
 import cv2
@@ -9,19 +10,21 @@ from mediapipe.tasks.python import vision
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "hand_landmarker.task"
 
 detectors = {}
+last_frame_ms = 0
 
 
-def get_detector(conf=0.5):
-    if conf not in detectors:
+def get_detector(conf=0.5, mode=vision.RunningMode.IMAGE):
+    if (conf, mode) not in detectors:
         options = vision.HandLandmarkerOptions(
             base_options=python.BaseOptions(model_asset_buffer=MODEL_PATH.read_bytes()),
-            running_mode=vision.RunningMode.IMAGE,
+            running_mode=mode,
             num_hands=1,
             min_hand_detection_confidence=conf,
             min_hand_presence_confidence=conf,
+            min_tracking_confidence=conf,
         )
-        detectors[conf] = vision.HandLandmarker.create_from_options(options)
-    return detectors[conf]
+        detectors[conf, mode] = vision.HandLandmarker.create_from_options(options)
+    return detectors[conf, mode]
 
 
 def brighten(img, gamma=0.5):
@@ -29,12 +32,26 @@ def brighten(img, gamma=0.5):
     return cv2.LUT(img, table)
 
 
-def detect(img, conf=0.5):
-    result = get_detector(conf).detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(img)))
+def to_mp_image(img):
+    return mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(img))
+
+
+def to_points(result, img):
     if not result.hand_landmarks:
         return None
     h, w = img.shape[:2]
     return np.array([[p.x * w, p.y * h, p.z * w] for p in result.hand_landmarks[0]])
+
+
+def detect(img, conf=0.5):
+    return to_points(get_detector(conf).detect(to_mp_image(img)), img)
+
+
+def track_landmarks(frame_rgb, conf=0.3):
+    global last_frame_ms
+    last_frame_ms = max(last_frame_ms + 1, int(time.monotonic() * 1000))
+    tracker = get_detector(conf, vision.RunningMode.VIDEO)
+    return to_points(tracker.detect_for_video(to_mp_image(frame_rgb), last_frame_ms), frame_rgb)
 
 
 def big_enough(points, h, w, min_size=0.3):
